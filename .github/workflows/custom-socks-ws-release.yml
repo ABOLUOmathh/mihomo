@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Immutable release tag, e.g. v1.19.35-custom.1"
+        description: "Immutable release tag, e.g. v1.19.36-custom.1"
         required: true
         type: string
 
       source_ref:
         description: "Custom source branch or commit to release"
         required: true
-        default: "release/v1.19.35-custom.1"
+        default: "release/v1.19.36-custom.1"
         type: string
 
 permissions:
@@ -552,51 +552,23 @@ jobs:
           BASE_TAG="${{ needs.validate.outputs.base_tag }}"
 
           cat > release-notes.md <<EOF_NOTES
-          Custom Mihomo build based on ${BASE_TAG}.
+          Custom Mihomo build based on upstream ${BASE_TAG}.
+          基于上游 ${BASE_TAG} 构建的自定义 Mihomo 核心版本。
 
-          Custom version: ${VERSION}
-          Source commit: ${{ needs.validate.outputs.source_sha }}
+          Custom version / 版本: ${VERSION}
+          Source commit / 源提交: ${{ needs.validate.outputs.source_sha }}
 
-          Custom features:
-          - SOCKS5-over-WebSocket transport support
-          - SOCKS5-over-WebSocket TLS, Host header, and authentication support
-          - HeySocks / BLACKSTONE Shadowsocks 2022 compatibility
-          - BLACKSTONE automatic #BLACKSTONE password marker detection
-          - BLACKSTONE UDP-over-TCP using UOT legacy version 1
-          - HeySocks full-base64 ss:// share-link import with ?uot=1 support
-          - HeySocks proprietary XHTTP outbound support
-          - HeySocks XHTTP TCP support
-          - HeySocks XHTTP native UDP support
-          - HeySocks XHTTP UOT v0/v1/v2 compatibility
-          - HeySocks proprietary OneSocks outbound support
-          - OneSocks TCP support
-          - OneSocks UOT v0/v1/v2 compatibility
-          - OneSocks native UDP client support
-          - HeySocks VLESS e/h compatibility
-          - HeySocks VLESS request e/h extension support
-          - HeySocks VLESS response H state update support
-          - Multi-platform core artifacts for Linux, Windows, macOS, FreeBSD, and Android
-          - Android 386, amd64, armv7, and arm64-v8 core artifacts
+          Custom features / 定制特性:
+          - SOCKS5-over-WebSocket transport with TLS, Host header, and authentication support（支持 SOCKS5-over-WebSocket 传输、TLS、Host 与认证）
+          - Custom Shadowsocks 2022 compatibility extension with UDP-over-TCP (UOT v1) and full-base64 ss:// share-link import（支持自定义 Shadowsocks 2022 兼容扩展、UOT v1 与整段 base64 分享链接导入）
+          - Custom XHTTP (xstream) outbound supporting TCP, native UDP, and UOT v0/v1/v2（支持自定义 XHTTP 出站，涵盖 TCP、原生 UDP 与 UOT）
+          - Custom OneSocks outbound supporting TCP, native UDP, and UOT v0/v1/v2（支持自定义 OneSocks 出站，涵盖 TCP、原生 UDP 与 UOT）
+          - Enhanced VLESS (e/h) request extension and response state update support（支持增强型 VLESS e/h 请求扩展与响应状态更新）
+          - Multi-platform core artifacts for Linux, Windows, macOS, FreeBSD, and Android (386, amd64, armv7, arm64-v8)（覆盖多平台与 Android 全架构核心产物）
 
-          Compatibility notes:
-          - Standard Shadowsocks behavior remains available for non-BLACKSTONE nodes.
-          - BLACKSTONE Shadowsocks 2022 native UDP is not implemented; it uses UOT over TCP.
-          - HeySocks XHTTP e=true is accepted and verified with a real native-compatible node.
-          - HeySocks XHTTP non-empty h remains fail-closed until native behavior is established.
-          - Existing v1.19.30-custom.1 remains immutable and is not replaced.
-          - Existing v1.19.30-custom.2 remains immutable and is not replaced.
-          - Existing v1.19.30-custom.3 remains immutable and is not replaced.
-          - Existing v1.19.30-custom.4 remains immutable and is not replaced.
-          - Existing v1.19.30-custom.5 remains immutable and is not replaced.
-          - Existing v1.19.30-custom.6 remains immutable and is not replaced.
-          - Existing v1.19.31-custom.1 remains immutable and is not replaced.
-          - Existing v1.19.32-custom.1 remains immutable and is not replaced.
-          - Existing v1.19.33-custom.1 remains immutable and is not replaced.
-          - Existing v1.19.34-custom.1 remains immutable and is not replaced.
-          - HeySocks VLESS e/h is verified with a real v505 Reality/Vision node; standard VLESS remains unchanged when e/h is absent.
-          - Available v505 OneSocks node configurations use UOT; native-UDP real-server interoperability remains unverified.
-
-          This release is immutable. Existing versioned tags and releases are never overwritten.
+          Compatibility notes / 兼容性说明:
+          - Standard protocol behavior remains unchanged when custom extensions are not configured（未启用扩展参数时标准协议行为保持不变）。
+          - This release is immutable; existing versioned tags and releases are never overwritten（本版本为不可变发布，不会覆盖既有版本标签与资产）。
           EOF_NOTES
 
           gh release create \
