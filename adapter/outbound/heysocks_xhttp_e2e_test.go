@@ -12,7 +12,6 @@ import (
 	C "github.com/metacubex/mihomo/constant"
 	heysocksxhttp "github.com/metacubex/mihomo/transport/heysocks/xhttp"
 
-	M "github.com/metacubex/sing/common/metadata"
 	"github.com/metacubex/sing/common/uot"
 )
 
@@ -661,23 +660,6 @@ func runHeySocksXHTTPLocalUOTE2E(
 	}
 
 	expectedWriteN := len(payload)
-
-	// sing v0.5.7 legacy UOT uses NewConn directly over the
-	// underlying stream. When no vectorised writer is available,
-	// Conn.WriteTo returns the complete encoded legacy frame length:
-	//
-	//     destination + uint16 payload length + payload
-	//
-	// Current/v2 NewLazyConn uses the vectorised path and reports
-	// the original plaintext payload length instead.
-	if optionVersion == uot.LegacyVersion {
-		destination := M.SocksaddrFromNet(targetAddr)
-
-		expectedWriteN =
-			uot.AddrParser.AddrPortLen(destination) +
-				2 +
-				len(payload)
-	}
 
 	if n != expectedWriteN {
 		t.Fatalf(
